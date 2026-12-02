@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config.js";
+import { maskSql, showQuery } from "../src/mask.js";
+import { refuseReason } from "../src/postgres/explain.js";
+
+describe("maskSql", () => {
+  it("hides string and number literals but keeps the statement's shape", () => {
+    expect(maskSql("SELECT * FROM users WHERE email = 'ana@example.com' AND age > 42")).toBe("SELECT * FROM users WHERE email = ? AND age > ?");
+  });
+  it("handles escaped quotes, dollar quotes, and keeps placeholders and identifiers", () => {
+    expect(maskSql("SELECT 'it''s', $$secret$$, $tag$x$tag$ FROM t2 WHERE c1 = $1")).toBe("SELECT ?, ?, ? FROM t2 WHERE c1 = $1");
+    expect(maskSql('SELECT "Col 9" FROM s1.t_2023')).toBe('SELECT "Col 9" FROM s1.t_2023');
+  });
+  it("follows the query-text policy", () => {
+    expect(showQuery("SELECT 'x'", "masked")).toBe("SELECT ?");
+    expect(showQuery("SELECT 'x'", "full")).toBe("SELECT 'x'");
+    expect(showQuery("SELECT 'x'", "off")).toBeUndefined();
+  });
+});
+
+describe("explain guard", () => {
+  it("accepts a single SELECT", () => {
+    expect(refuseReason("SELECT * FROM orders WHERE id = 5;")).toBeNull();
+    expect(refuseReason("with t as (select 1) select * from t")).toBeNull();
+  });
+  it("refuses anything that could change data or run more than one statement", () => {
+    expect(refuseReason("DELETE FROM orders")).toMatch(/Only SELECT/);
+    expect(refuseReason("SELECT 1; DROP TABLE orders")).toMatch(/one statement/);
+    expect(refuseReason("WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d")).toMatch(/keyword/);
+    expect(refuseReason("SELECT 1 /* ; */ ; SELECT 2")).toMatch(/one statement/);
+    expect(refuseReason("SELECT 'drop table x' AS note")).toBeNull(); // words inside a string are fine
+  });
+});
+
+describe("config", () => {
+  it("has safe defaults and never logs to stdout", () => {
+    const c = loadConfig({ DBA_CHECKUP_DATABASE_URL: "postgres://u@h/d" });
+    expect(c.queryText).toBe("masked");
+    expect(c.allowExplain).toBe(false);
+    expect(c.maxRows).toBe(25);
+    expect(loadConfig({ DBA_CHECKUP_MAX_ROWS: "5000" }).maxRows).toBe(200);
+    expect(loadConfig({ DBA_CHECKUP_AUDIT_LOG: "off" }).auditLog).toBeNull();
+  });
+});

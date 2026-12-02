@@ -1,0 +1,52 @@
+{
+  "name": "dba-checkup-mcp",
+  "version": "0.1.0",
+  "description": "Read-only database health checks for AI assistants, over the Model Context Protocol. Fixed, DBA-written checks; no free-form SQL.",
+  "type": "module",
+  "bin": {
+    "dba-checkup-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "sql",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "postgresql",
+    "dba",
+    "database",
+    "health-check",
+    "claude"
+  ],
+  "author": "Victor Mejia",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vickm26/dba-checkup-mcp.git"
+  },
+  "homepage": "https://github.com/vickm26/dba-checkup-mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

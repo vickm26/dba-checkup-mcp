@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dba-checkup": {
+      "command": "npx",
+      "args": ["-y", "dba-checkup-mcp"],
+      "env": {
+        "DBA_CHECKUP_DATABASE_URL": "postgres://dba_checkup:YOUR_PASSWORD@db.example.com:5432/appdb"
+      }
+    }
+  }
+}
