@@ -35,6 +35,9 @@ export async function setupFixture(): Promise<void> {
   await c.query(`INSERT INTO events (kind, note) SELECT 'k' || (g % 50), md5(g::text) FROM generate_series(1, 120000) g`);
   await c.query(`CREATE INDEX events_note_idx ON events (note)`);
   await c.query(`GRANT SELECT ON events TO dba_checkup`); // only this table is explainable
+  // flush this session's pending insert counts first; otherwise they land after ANALYZE and the
+  // table shows twice its real row count (PostgreSQL 15+ only, so older servers skip it)
+  await c.query(`SELECT pg_stat_force_next_flush()`).catch(() => undefined);
   await c.query(`ANALYZE events`);
   for (let i = 0; i < 101; i++) await c.query(`SELECT count(*) FROM events WHERE kind = 'k7'`);
   // dead rows that autovacuum is not allowed to clean
