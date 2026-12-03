@@ -24,7 +24,7 @@ The Oracle checks read only `v$` and `dba_` views that come with every Oracle Da
 
 The trade-off: it is a **live check-up**, not history. It sees what is happening now and what is still cached in the shared pool. For "what happened at 2 a.m. last Tuesday" you still need AWR (Diagnostics Pack) or Statspack.
 
-It connects with [node-oracledb](https://node-oracledb.readthedocs.io) in Thin mode, so no Oracle Client install is needed. It is tested on Oracle Database Free 23 and written for 19c and later.
+It connects with [node-oracledb](https://node-oracledb.readthedocs.io) in Thin mode, so no Oracle Client install is needed. It is tested on Oracle AI Database 26ai Free (release 23.26) and written for 19c and later.
 
 ## Tools
 
@@ -136,7 +136,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 ORACLE_TEST_URL=oracle://system:PASSWORD@localhost:1521/FREEPDB1 npm test
 ```
 
-The tests build databases with real problems and check that each one is found: a blocked session, a long-running statement, an idle transaction, an invalid or unusable index, a table read by full scans, dead rows or stale statistics, an invalid view. They also check that literals are masked and that writes are refused. CI runs PostgreSQL 16 and 17 on Node 20, 22 and 24, and Oracle Database Free 23 on Node 20 and 24.
+The tests build databases with real problems and check that each one is found: a blocked session, a long-running statement, an idle transaction, an invalid or unusable index, a table read by full scans, dead rows or stale statistics, an invalid view. They also check that literals are masked and that writes are refused. CI runs PostgreSQL 16 and 17 on Node 20, 22 and 24, and Oracle AI Database 26ai Free on Node 20 and 24.
 
 ## License
 

@@ -32,7 +32,7 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
 
   oracle:
-    name: Oracle Database Free 23, Node ${{ matrix.node }}
+    name: Oracle AI Database 26ai Free, Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
