@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/vickm26/dba-checkup-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vickm26/dba-checkup-mcp/actions/workflows/ci.yml)
 
+<p align="center"><img src="docs/demo.gif" width="800" alt="Animated demo: the health report ranks real problems, a blocking lock is caught, customer data in query text is masked, and a write is refused."></p>
+
 Read-only health checks for **PostgreSQL** and **Oracle Database**, for AI assistants, over the [Model Context Protocol](https://modelcontextprotocol.io).
 
 Point Claude (or any MCP client) at a database and ask *"is anything wrong with this database?"*. Instead of letting the model write SQL against production, this server gives it a fixed set of checks a DBA would run: blocking locks, long-running work and sessions idle inside a transaction, top statements, broken and missing indexes, maintenance problems, space, archiving and replication. Every check explains what it found in plain words, most serious first.
