@@ -1,6 +1,7 @@
 {
   "name": "dba-checkup-mcp",
   "version": "0.2.0",
+  "mcpName": "io.github.vickm26/dba-checkup-mcp",
   "description": "Read-only PostgreSQL and Oracle health checks for AI assistants, over the Model Context Protocol. Fixed, DBA-written checks; no free-form SQL; no Oracle Diagnostics Pack views.",
   "type": "module",
   "bin": {
@@ -17,7 +18,8 @@
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build && npm test"
   },
   "engines": {
     "node": ">=20"

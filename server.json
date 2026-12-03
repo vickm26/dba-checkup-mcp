@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vickm26/dba-checkup-mcp",
+  "title": "DBA Checkup",
+  "description": "Read-only PostgreSQL and Oracle health checks for AI assistants: fixed DBA checks, no free-form SQL.",
+  "repository": {
+    "url": "https://github.com/vickm26/dba-checkup-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "dba-checkup-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DBA_CHECKUP_DATABASE_URL",
+          "description": "Read-only monitoring login: postgres://user:pass@host:5432/db or oracle://user:pass@host:1521/SERVICE",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "DBA_CHECKUP_QUERY_TEXT",
+          "description": "masked (default), full or off: how much statement text to show",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "DBA_CHECKUP_ALLOW_EXPLAIN",
+          "description": "1 to enable explain_query (PostgreSQL, plans only)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
