@@ -259,7 +259,7 @@ export const indexHealth: Check = {
                WHERE p.operation = 'TABLE ACCESS' AND p.options LIKE '%FULL'
                  AND ${NOT_ORACLE("p.object_owner")} AND NVL(s.module, '-') <> '${OWN_MODULE}')
        GROUP BY owner, table_name, num_rows
-       ORDER BY SUM(executions) DESC
+       ORDER BY 4 DESC
        FETCH FIRST :maxRows ROWS ONLY`, { maxRows: cfg.maxRows });
     const findings: Finding[] = [];
     for (const r of unusable)
