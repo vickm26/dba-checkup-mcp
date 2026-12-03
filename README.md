@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vickm26/dba-checkup-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vickm26/dba-checkup-mcp/actions/workflows/ci.yml)
 
-<p align="center"><img src="docs/demo.gif" width="800" alt="Animated demo: the health report ranks real problems, a blocking lock is caught, customer data in query text is masked, and a write is refused."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/vickm26/dba-checkup-mcp/main/docs/demo.gif" width="800" alt="Animated demo: the health report ranks real problems, a blocking lock is caught, customer data in query text is masked, and a write is refused."><br><sub>Full 74-second video: <a href="https://vickm26.github.io/#dba-checkup-mcp">vickm26.github.io</a></sub></p>
 
 Read-only health checks for **PostgreSQL** and **Oracle Database**, for AI assistants, over the [Model Context Protocol](https://modelcontextprotocol.io).
 
