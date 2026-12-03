@@ -1,23 +1,10 @@
-import type { Config } from "../config.js";
+import type { CheckDef } from "../engine.js";
 import { showQuery } from "../mask.js";
-import type { CheckResult, Finding } from "../types.js";
+import type { Finding } from "../types.js";
+import { mins, n, plural } from "../util.js";
 import type { PostgresSource } from "./source.js";
 
-export interface CheckContext {
-  db: PostgresSource;
-  cfg: Config;
-}
-
-export interface Check {
-  id: string;
-  title: string;
-  description: string;
-  run(ctx: CheckContext): Promise<CheckResult>;
-}
-
-const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
-const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
-const mins = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
+export type Check = CheckDef<PostgresSource>;
 
 // ---------------------------------------------------------------- overview
 export const overview: Check = {

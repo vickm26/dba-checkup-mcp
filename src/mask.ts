@@ -10,6 +10,16 @@ export function maskSql(sql: string): string {
   let i = 0;
   while (i < sql.length) {
     const ch = sql[i];
+    const prev = sql[i - 1] ?? "";
+    // Oracle alternative quoting: q'[...]', q'{...}', q'<...>', q'(...)', q'!...!' (and nq'...')
+    const qq = /^[nN]?[qQ]'(.)/s.exec(sql.slice(i, i + 4));
+    if (qq && !/[A-Za-z0-9_$#]/.test(prev)) {
+      const close = ({ "[": "]", "{": "}", "<": ">", "(": ")" } as Record<string, string>)[qq[1]] ?? qq[1];
+      const end = sql.indexOf(close + "'", i + qq[0].length);
+      out += "?";
+      i = end === -1 ? sql.length : end + 2;
+      continue;
+    }
     // dollar-quoted strings: $$...$$ or $tag$...$tag$
     const dollar = /^\$[A-Za-z_]*\$/.exec(sql.slice(i));
     if (dollar) {
@@ -39,8 +49,8 @@ export function maskSql(sql: string): string {
       i = stop;
       continue;
     }
-    // numbers that are not part of an identifier or a $1 placeholder
-    if (/[0-9]/.test(ch) && !/[A-Za-z0-9_$.]/.test(sql[i - 1] ?? "")) {
+    // numbers that are not part of an identifier, a $1 placeholder (PostgreSQL) or a :1 bind (Oracle)
+    if (/[0-9]/.test(ch) && !/[A-Za-z0-9_$.:#]/.test(prev)) {
       let j = i;
       while (j < sql.length && /[0-9.eE]/.test(sql[j])) j++;
       out += "?";

@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ADMIN_URL, setupFixture, urlFor } from "./fixture.js";
+import { monitorUrl, ORACLE_URL, setupOracleFixture } from "./oracle-fixture.js";
 
 const run = ADMIN_URL ? describe : describe.skip;
 const SERVER = path.resolve(__dirname, "../dist/index.js");
@@ -59,5 +60,34 @@ run("MCP server end to end over stdio", () => {
     const { tools } = await plain.listTools();
     expect(tools.some((t) => t.name === "explain_query")).toBe(false);
     await plain.close();
+  });
+});
+
+const runOracle = ORACLE_URL ? describe : describe.skip;
+
+runOracle("MCP server end to end over stdio, Oracle", () => {
+  let client: Client;
+
+  beforeAll(async () => {
+    if (!fs.existsSync(SERVER)) throw new Error("Run npm run build first");
+    await setupOracleFixture();
+    client = await connect({ DBA_CHECKUP_DATABASE_URL: monitorUrl(), DBA_CHECKUP_ALLOW_EXPLAIN: "1", DBA_CHECKUP_AUDIT_LOG: "off" });
+  });
+
+  afterAll(async () => { await client?.close(); });
+
+  it("offers the same checks, read-only, and no explain_query", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(["active_sessions", "blocking_locks", "health_report", "index_health", "maintenance", "overview", "replication_backup", "storage", "top_queries"]);
+    for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
+    expect(client.getInstructions()).toMatch(/Oracle Database/);
+  });
+
+  it("runs a health report against Oracle", async () => {
+    const r = await client.callTool({ name: "health_report", arguments: {} });
+    const text = (r.content as Array<{ text: string }>)[0].text;
+    expect(text).toContain("# Database health report");
+    expect(text).toMatch(/EVENTS_NOTE_IDX/);
+    expect(text).not.toMatch(/could not run/);
   });
 });

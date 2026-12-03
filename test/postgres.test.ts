@@ -1,7 +1,8 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig, type Config } from "../src/config.js";
-import { activeSessions, blockingLocks, indexHealth, maintenance, overview, replicationBackup, storage, topQueries } from "../src/postgres/checks.js";
+import { bindChecks } from "../src/engine.js";
+import { ALL_CHECKS, activeSessions, blockingLocks, indexHealth, maintenance, overview, replicationBackup, storage, topQueries } from "../src/postgres/checks.js";
 import { explainQuery } from "../src/postgres/explain.js";
 import { PostgresSource } from "../src/postgres/source.js";
 import { formatReport } from "../src/report.js";
@@ -89,7 +90,7 @@ run("PostgreSQL checks against a real server", () => {
     expect(st.rows[0].name).toBe("events");
     const rep = await replicationBackup.run({ db, cfg });
     expect(rep.findings[0].message).toMatch(/archiving is off/);
-    const { results, failures } = await runAll(db, cfg);
+    const { results, failures } = await runAll(bindChecks(ALL_CHECKS, db, cfg));
     expect(failures).toEqual([]);
     const report = formatReport(results, failures);
     expect(report.text).toContain("# Database health report");
